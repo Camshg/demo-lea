@@ -7,6 +7,7 @@
  * Ce script lit clients/identifiant-client.json :
  *   - "actif": true  -> Léa s'affiche
  *   - "actif": false (ou fichier absent) -> rien ne s'affiche, aucune bulle
+ *   - "vocal": true -> ajoute Léa vocale (option) : lecture à voix haute et dictée, voir lea-vocale.js
  * Pour couper Léa (impayé, fin de contrat) : passer "actif" à false. Effet en 10 minutes environ.
  */
 (function () {
@@ -31,7 +32,17 @@
     .then(function (c) {
       if (!c || c.actif !== true || !/^https:\/\/files\.bpcontent\.cloud\//.test(c.configBotpress || '')) return;
       charger(WEBCHAT, function () {
-        charger(c.configBotpress, function () { messageBulle(c); });
+        charger(c.configBotpress, function () {
+          messageBulle(c);
+          // Option Léa vocale : lecture à voix haute des réponses et dictée
+          if (c.vocal === true) {
+            var v = document.createElement('script');
+            v.src = base + 'lea-vocale.js';
+            var coul = (c.messageBulle || {}).couleur;
+            if (/^#[0-9a-fA-F]{3,8}$/.test(coul || '')) v.setAttribute('data-couleur', coul);
+            document.head.appendChild(v);
+          }
+        });
       });
     })
     .catch(function () {});
