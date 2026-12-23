@@ -354,6 +354,38 @@
   }
   if (document.body) demarrer(); else document.addEventListener('DOMContentLoaded', demarrer);
 
+  // Diagnostic : ajouter ?voix à l'adresse de la page pour voir et écouter les voix françaises de l'appareil
+  if (peutLire && /[?&]voix\b/.test(location.search)) {
+    var afficherVoix = function () {
+      var vs = synth.getVoices().filter(function (v) { return /^fr/i.test(v.lang); });
+      if (!vs.length) return;
+      choisirVoix();
+      var d = document.getElementById('lv-diag') || document.createElement('div');
+      d.id = 'lv-diag';
+      d.style.cssText = 'position:fixed;left:8px;right:8px;top:8px;max-height:70vh;overflow:auto;z-index:10002;background:#fff;color:#14202c;border:2px solid ' + couleur + ';border-radius:10px;padding:12px;font:15px/1.35 system-ui,sans-serif;box-shadow:0 10px 30px rgba(0,0,0,.25)';
+      d.innerHTML = '<b>Voix françaises de cet appareil (' + vs.length + ')</b><br><small>Version Léa vocale : 3. ★ = voix choisie par Léa</small>';
+      vs.forEach(function (v) {
+        var l = document.createElement('div');
+        l.style.cssText = 'display:flex;justify-content:space-between;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #ddd';
+        var nom = document.createElement('span');
+        nom.textContent = (v === voix ? '★ ' : '') + v.name + ' (' + v.lang + (v.localService === false ? ', en ligne' : '') + ')';
+        var b = document.createElement('button');
+        b.type = 'button'; b.textContent = 'Écouter';
+        b.style.cssText = 'min-height:40px;padding:0 12px;border-radius:6px;border:1px solid ' + couleur + ';background:#fff;color:' + couleur + ';font-weight:600';
+        b.onclick = function () { synth.cancel(); var u = new SpeechSynthesisUtterance('Bonjour, je suis Léa, l’assistante de l’agence. Je vous propose demain à 14 heures, ou à 16 heures 30.'); u.voice = v; u.lang = v.lang; u.rate = 1.03; synth.speak(u); };
+        l.appendChild(nom); l.appendChild(b); d.appendChild(l);
+      });
+      var f = document.createElement('button');
+      f.type = 'button'; f.textContent = 'Fermer';
+      f.style.cssText = 'margin-top:8px;min-height:40px;width:100%;border-radius:6px;border:0;background:' + couleur + ';color:#fff;font-weight:600';
+      f.onclick = function () { d.remove(); };
+      d.appendChild(f);
+      if (!d.parentNode) document.body.appendChild(d);
+    };
+    setTimeout(afficherVoix, 800);
+    if (synth.addEventListener) synth.addEventListener('voiceschanged', afficherVoix);
+  }
+
   window.LeaVocale = {
     disponible: function (oui) { dispo = !!oui; if (!dispo && actif) activer(false, true); rafraichir(); }
   };

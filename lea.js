@@ -37,7 +37,7 @@
           // Option Léa vocale : lecture à voix haute des réponses et dictée
           if (c.vocal === true) {
             var v = document.createElement('script');
-            v.src = base + 'lea-vocale.js';
+            v.src = base + 'lea-vocale.js?v=3'; // changer le numéro à chaque nouvelle version, pour ne pas garder l'ancienne en cache
             var coul = (c.messageBulle || {}).couleur;
             if (/^#[0-9a-fA-F]{3,8}$/.test(coul || '')) v.setAttribute('data-couleur', coul);
             document.head.appendChild(v);
