@@ -1,0 +1,10 @@
+{
+  "actif": true,
+  "configBotpress": "https://files.bpcontent.cloud/2026/12/15/19/20261215190144-8KX3EA2N.js",
+  "messageBulle": {
+    "afficher": true,
+    "texte": "Une question ? Demandez à Léa !",
+    "couleur": "#14304b",
+    "delaiSecondes": 3
+  }
+}
