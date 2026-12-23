@@ -307,6 +307,7 @@ const REGLAGES = {
     ['Vous avez un T2 à louer près de la Part-Dieu ?','Elle propose le bon bien, avec sa référence'],
     ['Combien vaut mon appartement de 65 m² à Villeurbanne ?','Elle ne donne pas de prix et propose un rappel'],
     ['Je voudrais être rappelé demain matin pour vendre','Elle prend le contact et planifie le rappel'],
+    ['Je voudrais visiter le T2 L-201 demain à 15 h','Avec Agence+, elle vérifie votre agenda et propose un créneau libre'],
     ['Hello, do you have a flat to rent near Part-Dieu?','En anglais avec Conseil et Agence+, en français avec Accueil']
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -369,7 +370,7 @@ const REGLAGES = {
   const FORMULES = {
     accueil: 'Répond à vos visiteurs, prend leurs coordonnées et vous les envoie par email. Toujours en français.',
     conseil: 'En plus : rappel ajouté dans votre agenda, projet qualifié (budget, secteur, délai), réponses dans la langue du visiteur.',
-    'agence-plus': 'En plus : la demande part directement au bon service, vente, location ou gestion.'
+    'agence-plus': 'En plus : le visiteur choisit son rendez-vous de visite ou d\'estimation sur un créneau libre de votre agenda, et la demande part au bon service.'
   };
   let formule = 'conseil';
   try { if (FORMULES[sessionStorage.getItem('lea-formule')]) formule = sessionStorage.getItem('lea-formule'); } catch {}
