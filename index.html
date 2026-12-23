@@ -113,7 +113,11 @@ td+td{text-align:right;font-weight:600;white-space:nowrap}
 .pro ul{padding-left:20px;margin:18px 0 0}
 .pro li{margin-bottom:8px}
 .contact-pro{margin-top:24px;color:#fff}.contact-pro a{color:#fff;font-weight:600;overflow-wrap:anywhere}
-.tries{display:grid;gap:10px}
+.formules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.formules button{min-height:48px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 15px Jost,sans-serif;padding:6px 8px}
+.formules button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+.fdesc{color:#d9e2eb;font-size:15px;margin:10px 0 0;min-height:3em}
+.tries{display:grid;gap:10px;margin-top:12px}
 .tries button{text-align:left;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:14px 16px;min-height:48px;font-size:16px}
 .tries button:hover{border-color:#fff;background:rgba(255,255,255,.06)}
 .tries small{display:block;color:#a9bacb;font-size:14px;margin-top:2px}
@@ -248,7 +252,14 @@ footer .legal{grid-column:1/-1;border-top:1px solid #23384c;padding-top:20px;fon
         <p class="contact-pro">Envie de la même assistante sur votre site ? Écrivez-moi : <a href="mailto:cguedri.consulting@outlook.com">cguedri.consulting@outlook.com</a></p>
       </div>
       <div>
-        <h3 style="color:#fff">Essayez une question</h3>
+        <h3 style="color:#fff">1. Choisissez la formule à tester</h3>
+        <div class="formules" id="formules" role="group" aria-label="Formule à tester">
+          <button type="button" data-f="accueil" aria-pressed="false">Léa Accueil</button>
+          <button type="button" data-f="conseil" aria-pressed="true">Léa Conseil</button>
+          <button type="button" data-f="agence-plus" aria-pressed="false">Léa Agence+</button>
+        </div>
+        <p class="fdesc" id="fdesc" aria-live="polite"></p>
+        <h3 style="color:#fff;margin-top:26px">2. Essayez une question</h3>
         <div class="tries" id="tries"></div>
       </div>
     </div>
@@ -295,7 +306,8 @@ const REGLAGES = {
     ['Quels sont vos honoraires pour une vente à 300 000 € ?','Elle répond avec le barème de l\'agence'],
     ['Vous avez un T2 à louer près de la Part-Dieu ?','Elle propose le bon bien, avec sa référence'],
     ['Combien vaut mon appartement de 65 m² à Villeurbanne ?','Elle ne donne pas de prix et propose un rappel'],
-    ['Je voudrais être rappelé demain matin pour vendre','Elle prend le contact et planifie le rappel']
+    ['Je voudrais être rappelé demain matin pour vendre','Elle prend le contact et planifie le rappel'],
+    ['Hello, do you have a flat to rent near Part-Dieu?','En anglais avec Conseil et Agence+, en français avec Accueil']
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -353,10 +365,42 @@ const REGLAGES = {
     if (el) parlerALea(el.dataset.lea);
   });
 
+  // Formule testée : enregistrée dans les données du visiteur, lue par Léa à chaque message
+  const FORMULES = {
+    accueil: 'Répond à vos visiteurs, prend leurs coordonnées et vous les envoie par email. Toujours en français.',
+    conseil: 'En plus : rappel ajouté dans votre agenda, projet qualifié (budget, secteur, délai), réponses dans la langue du visiteur.',
+    'agence-plus': 'En plus : la demande part directement au bon service, vente, location ou gestion.'
+  };
+  let formule = 'conseil';
+  try { if (FORMULES[sessionStorage.getItem('lea-formule')]) formule = sessionStorage.getItem('lea-formule'); } catch {}
+  function afficherFormule() {
+    document.querySelectorAll('#formules button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === formule)));
+    document.getElementById('fdesc').textContent = FORMULES[formule];
+  }
+  async function envoyerFormule() {
+    const bp = window.botpress;
+    if (!bp || !bp.updateUser) return;
+    try { await bp.updateUser({ data: { formule } }); } catch (e) { console.warn('Formule non transmise', e); }
+  }
+  document.getElementById('formules').addEventListener('click', async e => {
+    const b = e.target.closest('button[data-f]');
+    if (!b || b.dataset.f === formule) return;
+    formule = b.dataset.f;
+    try { sessionStorage.setItem('lea-formule', formule); } catch {}
+    afficherFormule();
+    if (pret) {
+      await envoyerFormule();
+      // Nouvelle conversation, pour que Léa reparte de zéro avec la nouvelle formule
+      try { await window.botpress.restartConversation(); } catch {}
+    }
+  });
+  afficherFormule();
+
   function brancher() {
     const bp = window.botpress;
     if (!bp || !bp.on) return false;
-    bp.on('webchat:ready', () => {
+    bp.on('webchat:ready', async () => {
+      await envoyerFormule();
       pret = true;
       while (enAttente.length) { const t = enAttente.shift(); setTimeout(() => bp.sendMessage(t), 600); }
     });
