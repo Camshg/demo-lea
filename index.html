@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Horizon Immobilier · Agence immobilière à Lyon (démo)</title>
+<meta name="description" content="Site de démonstration d'une agence immobilière fictive à Lyon, avec Léa, une assistante qui répond aux visiteurs 24 h/24 et planifie les rappels des conseillers.">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Source+Sans+3:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#1f4e79;--deep:#14304b;--stone:#f6f3ee;--line:#e6e0d7;--ink:#222a33;--muted:#69727c;--accent:#b8553a}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:80px}
+body{margin:0;background:#fff;color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Jost,system-ui,sans-serif;font-weight:500;line-height:1.15;margin:0 0 .5em;color:var(--deep)}
+h2{font-size:clamp(28px,3.2vw,36px)}h3{font-size:19px}
+img{display:block;max-width:100%}
+a{color:inherit}
+button{font:inherit;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:0 22px}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.link{color:var(--navy);font-weight:600;text-decoration:none;border:0;border-bottom:1px solid currentColor;background:none;padding:0}
+.btn{display:inline-flex;align-items:center;justify-content:center;border:0;border-radius:4px;padding:13px 24px;min-height:48px;font-family:Jost,sans-serif;font-weight:500;font-size:16px;text-decoration:none;background:var(--navy);color:#fff}
+.btn:hover{background:var(--deep)}
+
+/* Bandeau démo, discret */
+.demo{background:var(--stone);border-bottom:1px solid var(--line);font-size:14px;color:var(--muted)}
+.demo .wrap{display:flex;justify-content:center;padding-block:8px;text-align:center}
+.demo b{color:var(--ink);font-weight:600}
+
+/* En-tête */
+header{position:sticky;top:0;z-index:5;background:#fff;border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:28px;min-height:76px}
+.logo{text-decoration:none;display:flex;flex-direction:column;line-height:1}
+.logo b{font-family:Jost,sans-serif;font-weight:600;font-size:24px;letter-spacing:.04em;color:var(--deep)}
+.logo span{font-size:13px;color:var(--muted);margin-top:4px}
+nav{display:flex;gap:26px;margin-left:auto;font-family:Jost,sans-serif;font-size:16px}
+nav a{text-decoration:none;color:var(--ink);padding:6px 0;border-bottom:1px solid transparent}
+nav a:hover{border-color:var(--ink)}
+.head-cta{display:flex;align-items:center;gap:18px}
+.tel{text-decoration:none;font-weight:600;color:var(--deep);white-space:nowrap}
+@media(max-width:980px){nav{display:none}.head-cta{margin-left:auto}}
+@media(max-width:560px){.head-cta .btn{display:none}}
+
+/* Héros photo */
+.hero{position:relative;min-height:min(78vh,680px);display:flex;align-items:flex-end;color:#fff}
+.hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(14,28,44,.8) 0%,rgba(14,28,44,.5) 50%,rgba(14,28,44,.1) 100%);z-index:1}
+.hero .wrap{position:relative;z-index:2;width:100%;padding-block:80px 56px}
+.hero h1{color:#fff;font-size:clamp(36px,5vw,58px);max-width:12em}
+.hero p{font-size:19px;max-width:30em;color:#e7edf3;margin:0 0 30px}
+.search{background:#fff;color:var(--ink);border-radius:6px;padding:18px;max-width:860px;box-shadow:0 18px 40px rgba(0,0,0,.25)}
+.search .modes{display:flex;gap:22px;margin-bottom:12px;font-family:Jost,sans-serif}
+.search .modes button{background:none;border:0;padding:4px 0;border-bottom:2px solid transparent;color:var(--muted);font-size:16px}
+.search .modes button[aria-pressed=true]{color:var(--deep);border-color:var(--accent)}
+.search .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr)) auto;gap:10px}
+.search label{display:flex;flex-direction:column;font-size:13px;color:var(--muted);gap:4px}
+.search select,.search input{font:inherit;font-size:16px;color:var(--ink);border:1px solid var(--line);border-radius:4px;padding:10px 12px;min-height:46px;background:#fff}
+.search .btn{align-self:end}
+@media(max-width:760px){.search .row{grid-template-columns:1fr 1fr}.search .btn{grid-column:1/-1}.hero{min-height:0}.hero .wrap{padding-top:120px}.hero img{object-position:62% 50%}.hero::before{background:linear-gradient(180deg,rgba(14,28,44,.55),rgba(14,28,44,.8))}}
+
+section{padding:84px 0}
+.intro{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:12px 32px;margin-bottom:34px}
+.intro p{margin:0;color:var(--muted);max-width:34em}
+
+/* Annonces */
+.filters{display:flex;gap:6px;font-family:Jost,sans-serif}
+.filters button{background:none;border:1px solid var(--line);border-radius:4px;padding:9px 16px;min-height:44px;color:var(--ink)}
+.filters button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,330px),1fr));gap:40px 26px}
+.annonce .pic{position:relative;overflow:hidden;border-radius:4px;aspect-ratio:3/2;background:var(--stone)}
+.annonce .pic img{width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.annonce:hover .pic img{transform:scale(1.04)}
+.annonce .statut{position:absolute;left:12px;top:12px;background:#fff;color:var(--deep);font-size:13px;font-weight:600;padding:3px 10px;border-radius:3px}
+.annonce .meta{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:14px;color:var(--muted)}
+.annonce h3{margin:6px 0 2px;font-size:20px}
+.annonce .prix{font-family:Jost,sans-serif;font-size:21px;font-weight:500;color:var(--navy);margin:4px 0 6px}
+.annonce .detail{font-size:15px;color:var(--muted);margin:0 0 10px}
+.annonce .ask{font-size:15px}
+
+/* Estimation */
+.estim{background:var(--stone)}
+.estim .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:64px;align-items:center}
+.estim .photo{border-radius:4px;overflow:hidden;aspect-ratio:10/11}
+.estim .photo img{width:100%;height:100%;object-fit:cover}
+.estim p{color:var(--muted)}
+.steps{list-style:none;margin:26px 0 32px;padding:0;display:grid;gap:18px;counter-reset:e}
+.steps li{display:grid;grid-template-columns:40px 1fr;gap:14px}
+.steps li::before{counter-increment:e;content:counter(e);width:40px;height:40px;border:1px solid var(--navy);color:var(--navy);border-radius:50%;display:grid;place-items:center;font-family:Jost,sans-serif}
+.steps b{font-weight:600;display:block}
+.steps span{color:var(--muted)}
+@media(max-width:860px){.estim .wrap{grid-template-columns:1fr;gap:36px}.estim .photo{aspect-ratio:16/10}}
+
+/* Agence + honoraires */
+.agence .wrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:64px}
+.agence p{color:var(--muted)}
+.infos{display:grid;grid-template-columns:1fr 1fr;gap:28px;margin-top:28px}
+.infos h3{font-size:16px;margin-bottom:6px}
+.infos p{margin:0;color:var(--ink);font-size:16px}
+table{width:100%;border-collapse:collapse;font-size:16px}
+td{padding:12px 0;border-bottom:1px solid var(--line)}
+td+td{text-align:right;font-weight:600;white-space:nowrap}
+.note{font-size:14px;margin-top:12px}
+@media(max-width:860px){.agence .wrap{grid-template-columns:1fr;gap:44px}}
+@media(max-width:480px){.infos{grid-template-columns:1fr}}
+
+/* Bloc pour les gérants */
+.pro{background:var(--deep);color:#d9e2eb}
+.pro h2{color:#fff}
+.pro .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px}
+.pro ul{padding-left:20px;margin:18px 0 0}
+.pro li{margin-bottom:8px}
+.tries{display:grid;gap:10px}
+.tries button{text-align:left;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:14px 16px;min-height:48px;font-size:16px}
+.tries button:hover{border-color:#fff;background:rgba(255,255,255,.06)}
+.tries small{display:block;color:#a9bacb;font-size:14px;margin-top:2px}
+@media(max-width:860px){.pro .wrap{grid-template-columns:1fr;gap:32px}}
+
+footer{background:#0f2234;color:#a9b6c3;font-size:15px}
+footer .wrap{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:28px;padding-block:48px 28px}
+footer b{color:#fff;font-family:Jost,sans-serif;font-weight:500;display:block;margin-bottom:8px}
+footer p{margin:0}
+footer a{color:#a9b6c3;text-decoration:none}footer a:hover{color:#fff}
+footer .legal{grid-column:1/-1;border-top:1px solid #23384c;padding-top:20px;font-size:13px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+
+.hint{position:fixed;right:96px;bottom:34px;z-index:4;background:var(--deep);color:#fff;font-family:Jost,sans-serif;font-size:15px;border-radius:4px;padding:9px 14px;box-shadow:0 10px 24px rgba(0,0,0,.2);animation:nudge 1.8s ease-in-out infinite}
+.hint::after{content:"";position:absolute;right:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:0;border-left-color:var(--deep)}
+.hint[hidden]{display:none}
+@keyframes nudge{50%{transform:translateX(-5px)}}
+@media(max-width:600px){.hint{right:84px;bottom:28px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<div class="demo" role="note">
+  <div class="wrap"><span><b>Site de démonstration :</b> l'agence, les biens et les coordonnées sont fictifs. Posez vos questions à Léa, en bas à droite.</span></div>
+</div>
+
+<header>
+  <div class="wrap">
+    <a class="logo" href="#top"><b>HORIZON</b><span>Immobilier · Lyon</span></a>
+    <nav aria-label="Navigation principale">
+      <a href="#annonces" data-mode="vente">Acheter</a>
+      <a href="#annonces" data-mode="location">Louer</a>
+      <a href="#estimation">Vendre</a>
+      <a href="#agence">L'agence</a>
+      <a href="#honoraires">Honoraires</a>
+    </nav>
+    <div class="head-cta">
+      <a class="tel" href="#agence">04 00 00 00 00</a>
+      <a class="btn" href="#estimation">Estimer mon bien</a>
+    </div>
+  </div>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <img src="img/hero.jpg" alt="Séjour lumineux avec plantes et parquet" fetchpriority="high">
+    <div class="wrap">
+      <h1>Acheter, vendre, louer à Lyon.</h1>
+      <p>Agence indépendante installée aux Brotteaux depuis 2012. Lyon, Villeurbanne, Caluire, Écully et Tassin.</p>
+      <form class="search" id="search">
+        <div class="modes" role="group" aria-label="Type de projet">
+          <button type="button" data-m="vente" aria-pressed="true">Acheter</button>
+          <button type="button" data-m="location" aria-pressed="false">Louer</button>
+        </div>
+        <div class="row">
+          <label>Type de bien<select id="s-bien"><option>Appartement</option><option>Maison</option><option>Studio</option></select></label>
+          <label>Ville ou quartier<input id="s-ville" placeholder="Lyon 6e, Villeurbanne…"></label>
+          <label>Budget max<input id="s-budget" inputmode="numeric" placeholder="400 000 €"></label>
+          <button class="btn" type="submit">Rechercher</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <section id="annonces">
+    <div class="wrap">
+      <div class="intro">
+        <div><h2>Nos annonces</h2><p>Une question sur un bien, le soir ou le week-end ? Léa vous répond tout de suite.</p></div>
+        <div class="filters" role="group" aria-label="Filtrer les annonces">
+          <button type="button" data-f="tous" aria-pressed="true">Tous</button>
+          <button type="button" data-f="vente" aria-pressed="false">À vendre</button>
+          <button type="button" data-f="location" aria-pressed="false">À louer</button>
+        </div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="estim" id="estimation">
+    <div class="wrap">
+      <div class="photo"><img src="img/estimation.jpg" alt="Salon clair avec canapé blanc" loading="lazy"></div>
+      <div>
+        <h2>Vous vendez ? Commencez par une estimation offerte.</h2>
+        <p>Un conseiller se déplace chez vous ou vous reçoit en agence, et vous remet une estimation argumentée, sans engagement.</p>
+        <ol class="steps">
+          <li><div><b>Vous décrivez votre bien</b><span>En agence, par téléphone, ou à Léa à toute heure.</span></div></li>
+          <li><div><b>Un conseiller vous rappelle</b><span>Le matin ou l'après-midi, selon votre préférence.</span></div></li>
+          <li><div><b>Vous recevez votre estimation</b><span>Sous 48 à 72 heures après la visite.</span></div></li>
+        </ol>
+        <button class="btn" type="button" data-lea="Je voudrais faire estimer mon bien">Demander une estimation</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="agence" id="agence">
+    <div class="wrap">
+      <div>
+        <h2>L'agence</h2>
+        <p>Une équipe de six personnes : trois conseillers en transaction, deux gestionnaires locatifs et une assistante. Vente, recherche à l'achat, location vide ou meublée et gestion locative.</p>
+        <div class="infos">
+          <div><h3>Adresse</h3><p>18 rue de l'Horizon<br>69006 Lyon<br>Métro A, station Foch</p></div>
+          <div><h3>Contact</h3><p>04 00 00 00 00<br>contact@horizon-immobilier.example</p></div>
+          <div><h3>Lundi au vendredi</h3><p>9 h – 12 h 30 · 14 h – 19 h</p></div>
+          <div><h3>Samedi</h3><p>9 h 30 – 12 h 30 · 14 h – 17 h<br>Fermé le dimanche</p></div>
+        </div>
+      </div>
+      <div id="honoraires">
+        <h2>Honoraires de vente</h2>
+        <table>
+          <tr><td>Jusqu'à 100 000 €</td><td>6 000 €</td></tr>
+          <tr><td>De 100 001 à 250 000 €</td><td>5 %</td></tr>
+          <tr><td>De 250 001 à 500 000 €</td><td>4,5 %</td></tr>
+          <tr><td>Au-delà de 500 000 €</td><td>4 %</td></tr>
+          <tr><td>Gestion locative</td><td>6,5 % HT</td></tr>
+        </table>
+        <p class="note">Honoraires de vente TTC, à la charge du vendeur et inclus dans les prix affichés. Gestion : pourcentage des sommes encaissées.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="pro" id="demo">
+    <div class="wrap">
+      <div>
+        <h2>Vous dirigez une agence ? Voici ce que Léa ferait sur votre site.</h2>
+        <p>Léa répond à vos visiteurs avec vos informations : vos biens, vos honoraires, vos horaires. Quand quelqu'un souhaite être rappelé, elle note son projet et ses coordonnées, avec son accord, et ajoute le rappel dans l'agenda de votre conseiller.</p>
+        <ul>
+          <li>Disponible le soir et le week-end</li>
+          <li>Ne donne jamais de prix d'estimation : elle passe la main au conseiller</li>
+          <li>Rappel planifié le matin ou l'après-midi, au choix du visiteur</li>
+          <li>Aux couleurs et au nom de votre agence</li>
+        </ul>
+      </div>
+      <div>
+        <h3 style="color:#fff">Essayez une question</h3>
+        <div class="tries" id="tries"></div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div><b>Horizon Immobilier</b><p>18 rue de l'Horizon, 69006 Lyon<br>04 00 00 00 00</p></div>
+    <div><b>Annonces</b><p><a href="#annonces" data-mode="vente">Acheter</a><br><a href="#annonces" data-mode="location">Louer</a><br><a href="#estimation">Faire estimer</a></p></div>
+    <div><b>Informations</b><p><a href="#honoraires">Barème d'honoraires</a><br><a href="#agence">Horaires et accès</a></p></div>
+    <div class="legal">
+      <span>Agence fictive · site de démonstration · photos Unsplash</span>
+      <span id="credit">Assistante réalisée par Camila</span>
+    </div>
+  </div>
+</footer>
+
+<div class="hint" id="hint" hidden>Une question ? Demandez à Léa</div>
+
+<script>
+{
+  const biens = [
+    {ref:'V-101',type:'vente',bien:'Appartement',titre:'T3 avec balcon, immeuble 1930',lieu:'Lyon 6e · Brotteaux',prix:'398 000 €',detail:'3 pièces · 68 m² · DPE D',img:'v101',alt:'Séjour avec parquet en point de Hongrie'},
+    {ref:'V-102',type:'vente',bien:'Maison',titre:'Maison familiale avec jardin',lieu:'Caluire-et-Cuire',prix:'689 000 €',detail:'4 chambres · 125 m² · terrain 450 m²',img:'v102',alt:'Maison contemporaine et son jardin'},
+    {ref:'V-103',type:'vente',bien:'Studio',titre:'Studio loué, idéal investisseur',lieu:'Villeurbanne · Gratte-Ciel',prix:'139 000 €',detail:'1 pièce · 24 m² · DPE E',img:'v103',alt:'Studio clair avec canapé'},
+    {ref:'L-201',type:'location',bien:'Appartement',titre:'T2 meublé et équipé',lieu:'Lyon 3e · Part-Dieu',prix:'890 € / mois CC',detail:'2 pièces · 42 m² · libre le 15 janvier',img:'l201',alt:'Séjour meublé avec vue sur les immeubles'},
+    {ref:'L-202',type:'location',bien:'Appartement',titre:'T4 avec balcon et parking',lieu:'Lyon 7e · Jean-Macé',prix:'1 390 € / mois CC',detail:'4 pièces · 86 m² · libre',img:'l202',alt:'Grand séjour avec canapé en cuir'},
+    {ref:'L-203',type:'location',bien:'Studio',titre:'Studio meublé près des facs',lieu:'Lyon 7e · Universités',prix:'540 € / mois CC',detail:'1 pièce · 20 m² · Visale acceptée',img:'l203',alt:'Coin salon avec fauteuil jaune'}
+  ];
+  const essais = [
+    ['Quels sont vos honoraires pour une vente à 300 000 € ?','Elle répond avec le barème de l\'agence'],
+    ['Vous avez un T2 à louer près de la Part-Dieu ?','Elle propose le bon bien, avec sa référence'],
+    ['Combien vaut mon appartement de 65 m² à Villeurbanne ?','Elle ne donne pas de prix et propose un rappel'],
+    ['Je voudrais être rappelé demain matin pour vendre','Elle prend le contact et planifie le rappel']
+  ];
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+  const grid = document.getElementById('grid');
+  function afficher(f) {
+    grid.innerHTML = biens.filter(b => f === 'tous' || b.type === f).map(b => `
+      <article class="annonce">
+        <div class="pic"><img src="img/${b.img}.jpg" alt="${esc(b.alt)}" loading="lazy" width="900" height="600"><span class="statut">${b.type === 'vente' ? 'À vendre' : 'À louer'}</span></div>
+        <div class="meta"><span>${esc(b.bien)} · ${esc(b.lieu)}</span><span>Réf. ${esc(b.ref)}</span></div>
+        <h3>${esc(b.titre)}</h3>
+        <div class="prix">${esc(b.prix)}</div>
+        <p class="detail">${esc(b.detail)}</p>
+        <button class="link ask" type="button" data-lea="${esc(`Je suis intéressé par le bien ${b.ref}, pouvez-vous m'en dire plus ?`)}">Une question sur ce bien ?</button>
+      </article>`).join('');
+  }
+  afficher('tous');
+
+  const filtrer = f => {
+    document.querySelectorAll('.filters button').forEach(x => x.setAttribute('aria-pressed', x.dataset.f === f));
+    afficher(f);
+  };
+  document.querySelectorAll('.filters button').forEach(b => b.addEventListener('click', () => filtrer(b.dataset.f)));
+  document.querySelectorAll('[data-mode]').forEach(a => a.addEventListener('click', () => filtrer(a.dataset.mode)));
+
+  let mode = 'vente';
+  document.querySelectorAll('.modes button').forEach(b => b.addEventListener('click', () => {
+    mode = b.dataset.m;
+    document.querySelectorAll('.modes button').forEach(x => x.setAttribute('aria-pressed', x === b));
+  }));
+  document.getElementById('search').addEventListener('submit', e => {
+    e.preventDefault();
+    filtrer(mode);
+    document.getElementById('annonces').scrollIntoView();
+  });
+
+  document.getElementById('tries').innerHTML = essais.map(([q, r]) =>
+    `<button type="button" data-lea="${esc(q)}">« ${esc(q)} »<small>${esc(r)}</small></button>`).join('');
+
+  // Ouvre Léa et envoie la question si le bouton en contient une
+  const hint = document.getElementById('hint');
+  let pret = false, ouvert = false;
+  const enAttente = [];
+  function parlerALea(texte) {
+    const bp = window.botpress;
+    if (!bp) return;
+    ouvert = true;
+    hint.hidden = true;
+    bp.open();
+    if (!texte) return;
+    if (pret) setTimeout(() => bp.sendMessage(texte), 400);
+    else enAttente.push(texte);
+  }
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-lea]');
+    if (el) parlerALea(el.dataset.lea);
+  });
+
+  function brancher() {
+    const bp = window.botpress;
+    if (!bp || !bp.on) return false;
+    bp.on('webchat:ready', () => {
+      pret = true;
+      setTimeout(() => { if (!ouvert) hint.hidden = false; }, 2500);
+      while (enAttente.length) { const t = enAttente.shift(); setTimeout(() => bp.sendMessage(t), 600); }
+    });
+    bp.on('webchat:opened', () => { ouvert = true; hint.hidden = true; });
+    return true;
+  }
+  if (!brancher()) {
+    const t = setInterval(() => { if (brancher()) clearInterval(t); }, 200);
+    setTimeout(() => clearInterval(t), 15000);
+  }
+}
+</script>
+
+<!-- Assistante Léa (Botpress) -->
+<script src="https://cdn.botpress.cloud/webchat/v3.7/inject.js"></script>
+<script src="https://files.bpcontent.cloud/2026/12/15/19/20261215190144-8KX3EA2N.js" defer></script>
+</body>
+</html>
