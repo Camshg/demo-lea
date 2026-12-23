@@ -116,6 +116,8 @@
     return t
       .replace(/https?:\/\/\S+/g, 'le lien affiché à l’écran')
       .replace(/[*_`#>]+/g, ' ')
+      .replace(/:\s*\n\s*[-•]\s+/g, ' : ')
+      .replace(/\n\s*[-•]\s+/g, ', ')
       .replace(/^\s*[-•]\s+/gm, '')
       .replace(/(\d)\s?m²/g, '$1 mètres carrés')
       .replace(/\b(\d{1,2})\s?h\s?00\b/g, '$1 heures')
@@ -123,7 +125,8 @@
       .replace(/\b(\d{1,2})\s?h\b/g, '$1 heures')
       .replace(/\bT(\d)\b/g, 'T $1')
       .replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '')
-      .replace(/\s*\n\s*/g, '. ')
+      .replace(/([^.!?:;,])\s*\n\s*/g, '$1. ')
+      .replace(/\s*\n\s*/g, ' ')
       .replace(/\.\s*\./g, '.')
       .replace(/([:;,!?])\s*\./g, '$1')
       .replace(/\s+([.,])/g, '$1')
@@ -132,33 +135,51 @@
   }
 
   // ---------- Voix
-  var voix = null;
+  // Voix féminine française la plus naturelle disponible sur l'appareil du visiteur
+  var FEMININES = /audrey|aur[ée]lie|marie|am[ée]lie|c[ée]line|chantal|julie|hortense|denise|[ée]lo[ïi]se|vivienne|brigitte|coralie|jacqueline|jos[ée]phine|yvette|sylvie|virginie|charline|ariane|florence|juliette|manon|oc[ée]ane|google fran[çc]ais/i;
+  var MASCULINES = /thomas|henri|paul|claude|r[ée]my|remi|nicolas|jacques|daniel|antoine|jean|alain|fabrice|g[ée]rard|maurice|yves|j[ée]r[ôo]me|guillaume|louis|maxime|gr[ée]goire|eddy|reed|rocko|grandpa|grand-p[èe]re/i;
+  var GADGETS = /eddy|reed|rocko|grandpa|grandma|flo\b|sandy|shelley|bad news|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|albert|fred|junior|kathy|ralph/i;
+  var QUALITE = /premium|enhanced|am[ée]lior[ée]e|natural|neural|online|naturelle|google/i;
+  function noteVoix(v) {
+    if (!/^fr/i.test(v.lang) || GADGETS.test(v.name)) return -1;
+    var n = 0;
+    if (FEMININES.test(v.name)) n += 100;
+    else if (MASCULINES.test(v.name)) n -= 100;
+    if (/fr[-_]FR/i.test(v.lang)) n += 20;
+    if (QUALITE.test(v.name)) n += 15;
+    return n;
+  }
+  var voix = null, voixFeminine = false;
   function choisirVoix() {
     if (!peutLire) return;
-    var vs = synth.getVoices().filter(function (v) { return /^fr/i.test(v.lang); });
-    voix = vs.find(function (v) { return /fr[-_]FR/i.test(v.lang) && /google|amélie|amelie|thomas|audrey|denise|julie|natural/i.test(v.name); }) ||
-      vs.find(function (v) { return /fr[-_]FR/i.test(v.lang); }) || vs[0] || null;
+    var meilleure = null, note = -1;
+    synth.getVoices().forEach(function (v) { var x = noteVoix(v); if (x > note) { note = x; meilleure = v; } });
+    voix = meilleure;
+    voixFeminine = !!meilleure && FEMININES.test(meilleure.name);
   }
   if (peutLire) { choisirVoix(); synth.onvoiceschanged = choisirVoix; }
 
+  var entretien = null;
   function dire(texte, garder) {
     if (!peutLire || !texte) return;
     if (!garder) synth.cancel();
-    // Morceaux courts : certains navigateurs coupent les longues phrases
-    var morceaux = nettoyer(texte).match(/[^.!?;:]+[.!?;:]*\s*/g) || [];
-    var paquet = '';
-    morceaux.forEach(function (m) {
-      if ((paquet + m).length > 180 && paquet) { parler(paquet); paquet = ''; }
-      paquet += m;
-    });
-    if (paquet.trim()) parler(paquet);
-  }
-  function parler(t) {
-    var u = new SpeechSynthesisUtterance(t.trim());
+    if (!voix) choisirVoix();
+    // Une seule lecture par réponse, pour une voix fluide, sans pauses entre les morceaux
+    var u = new SpeechSynthesisUtterance(nettoyer(texte));
     u.lang = voix ? voix.lang : 'fr-FR';
     if (voix) u.voice = voix;
-    u.rate = 0.95;
+    u.rate = 1.03;
+    u.pitch = voixFeminine ? 1 : 1.12; // si l'appareil n'a aucune voix féminine, voix un peu plus aiguë
+    u.onstart = entretenir;
     synth.speak(u);
+  }
+  // Chrome sur ordinateur arrête les voix en ligne au bout d'environ 15 secondes : on relance discrètement
+  function entretenir() {
+    if (entretien || !voix || voix.localService !== false) return;
+    entretien = setInterval(function () {
+      if (!synth.speaking) { clearInterval(entretien); entretien = null; return; }
+      synth.pause(); synth.resume();
+    }, 10000);
   }
 
   // Petit bip : « vous pouvez parler »
