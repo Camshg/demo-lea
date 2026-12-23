@@ -116,6 +116,8 @@ td+td{text-align:right;font-weight:600;white-space:nowrap}
 .formules{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
 .formules button{min-height:48px;border-radius:4px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;font:600 15px Jost,sans-serif;padding:6px 8px}
 .formules button[aria-pressed=true]{background:#fff;color:var(--deep);border-color:#fff}
+.formules button{white-space:nowrap}
+@media(max-width:420px){.formules .lea{display:none}}
 .fdesc{color:#d9e2eb;font-size:15px;margin:10px 0 0;min-height:3em}
 .tries{display:grid;gap:10px;margin-top:12px}
 .tries button{text-align:left;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.25);border-radius:4px;padding:14px 16px;min-height:48px;font-size:16px}
@@ -249,14 +251,14 @@ footer .legal{grid-column:1/-1;border-top:1px solid #23384c;padding-top:20px;fon
           <li>Rappel planifié le matin ou l'après-midi, au choix du visiteur</li>
           <li>Aux couleurs et au nom de votre agence</li>
         </ul>
-        <p class="contact-pro">Envie de la même assistante sur votre site ? Écrivez-moi : <a href="mailto:cguedri.consulting@outlook.com">cguedri.consulting@outlook.com</a></p>
+        <p class="contact-pro">Envie de la même assistante sur votre site ? <a href="https://calendly.com/cguedri-consulting/30min" target="_blank" rel="noopener">Réservez une démonstration</a> ou écrivez-moi : <a href="mailto:cguedri.consulting@outlook.com">cguedri.consulting@outlook.com</a></p>
       </div>
       <div>
         <h3 style="color:#fff">1. Choisissez la formule à tester</h3>
         <div class="formules" id="formules" role="group" aria-label="Formule à tester">
-          <button type="button" data-f="accueil" aria-pressed="false">Léa Accueil</button>
-          <button type="button" data-f="conseil" aria-pressed="true">Léa Conseil</button>
-          <button type="button" data-f="agence-plus" aria-pressed="false">Léa Agence+</button>
+          <button type="button" data-f="accueil" aria-pressed="false"><span class="lea">Léa </span>Essentiel</button>
+          <button type="button" data-f="conseil" aria-pressed="true"><span class="lea">Léa </span>Essentiel+</button>
+          <button type="button" data-f="agence-plus" aria-pressed="false"><span class="lea">Léa </span>Premium</button>
         </div>
         <p class="fdesc" id="fdesc" aria-live="polite"></p>
         <h3 style="color:#fff;margin-top:26px">2. Essayez une question</h3>
@@ -307,8 +309,8 @@ const REGLAGES = {
     ['Vous avez un T2 à louer près de la Part-Dieu ?','Elle propose le bon bien, avec sa référence'],
     ['Combien vaut mon appartement de 65 m² à Villeurbanne ?','Elle ne donne pas de prix et propose un rappel'],
     ['Je voudrais être rappelé demain matin pour vendre','Elle prend le contact et planifie le rappel'],
-    ['Je voudrais visiter le T2 L-201 demain à 15 h','Avec Agence+, elle vérifie votre agenda et propose un créneau libre'],
-    ['Hello, do you have a flat to rent near Part-Dieu?','En anglais avec Conseil et Agence+, en français avec Accueil']
+    ['Je voudrais visiter le T2 L-201 demain à 15 h','Avec Premium, elle vérifie votre agenda et propose un créneau libre'],
+    ['Hello, do you have a flat to rent near Part-Dieu?','En anglais avec Essentiel+ et Premium, en français avec Essentiel']
   ];
   const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
@@ -377,7 +379,7 @@ const REGLAGES = {
   function afficherFormule() {
     document.querySelectorAll('#formules button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.f === formule)));
     document.getElementById('fdesc').textContent = FORMULES[formule] + (formule === 'accueil' ? '' : ' Option Léa vocale : bouton « Léa vocale » au-dessus de la bulle, pour parler à Léa et l\'écouter.');
-    // Léa vocale est une option des formules Conseil et Agence+
+    // Léa vocale est une option des formules Essentiel+ et Premium
     window.leaVocaleDisponible = formule !== 'accueil';
     if (window.LeaVocale) window.LeaVocale.disponible(formule !== 'accueil');
   }
