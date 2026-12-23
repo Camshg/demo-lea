@@ -127,7 +127,7 @@ footer .legal{grid-column:1/-1;border-top:1px solid #23384c;padding-top:20px;fon
 
 .hint{position:fixed;right:96px;bottom:34px;z-index:4;background:var(--deep);color:#fff;font-family:Jost,sans-serif;font-size:15px;border-radius:4px;padding:9px 14px;box-shadow:0 10px 24px rgba(0,0,0,.2);animation:nudge 1.8s ease-in-out infinite}
 .hint::after{content:"";position:absolute;right:-7px;top:50%;margin-top:-7px;border:7px solid transparent;border-right:0;border-left-color:var(--deep)}
-.hint[hidden]{display:none}
+.hint{cursor:pointer;max-width:calc(100vw - 110px)}.hint[hidden]{display:none}
 @keyframes nudge{50%{transform:translateX(-5px)}}
 @media(max-width:600px){.hint{right:84px;bottom:28px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
@@ -265,9 +265,21 @@ footer .legal{grid-column:1/-1;border-top:1px solid #23384c;padding-top:20px;fon
   </div>
 </footer>
 
-<div class="hint" id="hint" hidden>Une question ? Demandez à Léa</div>
+<div class="hint" id="hint" data-lea="" role="button" tabindex="0" hidden>Une question ? Demandez à Léa</div>
 
 <script>
+// ===== Réglages à personnaliser pour chaque agence =====
+const REGLAGES = {
+  // Petit message affiché à côté de la bulle de Léa
+  messageBulle: 'Une question ? Demandez à Léa',
+  // Mettre false pour ne pas afficher ce message
+  afficherMessageBulle: true,
+  // Nombre de secondes avant qu'il apparaisse
+  delaiSecondes: 3
+};
+// Astuce : on peut aussi changer le message dans le lien, sans toucher au fichier :
+// …/demo-lea/?message=Vous souhaitez être rappelé ? Demandez à Léa !
+// ========================================================
 {
   const biens = [
     {ref:'V-101',type:'vente',bien:'Appartement',titre:'T3 avec balcon, immeuble 1930',lieu:'Lyon 6e · Brotteaux',prix:'398 000 €',detail:'3 pièces · 68 m² · DPE D',img:'v101',alt:'Séjour avec parquet en point de Hongrie'},
@@ -344,12 +356,18 @@ footer .legal{grid-column:1/-1;border-top:1px solid #23384c;padding-top:20px;fon
     if (!bp || !bp.on) return false;
     bp.on('webchat:ready', () => {
       pret = true;
-      setTimeout(() => { if (!ouvert) hint.hidden = false; }, 2500);
       while (enAttente.length) { const t = enAttente.shift(); setTimeout(() => bp.sendMessage(t), 600); }
     });
     bp.on('webchat:opened', () => { ouvert = true; hint.hidden = true; });
     return true;
   }
+  // Message à côté de la bulle : texte des réglages, ou celui donné dans le lien
+  const texteLien = new URLSearchParams(location.search).get('message');
+  hint.textContent = (texteLien && texteLien.trim().slice(0, 80)) || REGLAGES.messageBulle;
+  if (REGLAGES.afficherMessageBulle) {
+    setTimeout(() => { if (!ouvert && window.botpress) hint.hidden = false; }, REGLAGES.delaiSecondes * 1000);
+  }
+
   if (!brancher()) {
     const t = setInterval(() => { if (brancher()) clearInterval(t); }, 200);
     setTimeout(() => clearInterval(t), 15000);
